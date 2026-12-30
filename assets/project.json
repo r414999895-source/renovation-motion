@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "name": "主表示例 · 演示时间",
+  "rate": {
+    "num": 30000,
+    "den": 1001
+  },
+  "sampleRate": 48000,
+  "media": [
+    {
+      "id": "talk",
+      "path": "主讲.mov"
+    },
+    {
+      "id": "detail",
+      "path": "实拍.mp4"
+    }
+  ],
+  "segments": [
+    {
+      "id": "a",
+      "frames": 60,
+      "source": {
+        "id": "talk",
+        "inUs": 1000000,
+        "outUs": 3002000
+      },
+      "group": "one",
+      "text": "先看接口"
+    },
+    {
+      "id": "b",
+      "frames": 60,
+      "source": {
+        "id": "talk",
+        "inUs": 5000000,
+        "outUs": 7002000
+      },
+      "group": "one",
+      "text": "再看位置"
+    },
+    {
+      "id": "c",
+      "frames": 60,
+      "source": {
+        "id": "talk",
+        "inUs": 8000000,
+        "outUs": 10002000
+      },
+      "insert": {
+        "id": "detail",
+        "inUs": 0,
+        "outUs": 2002000,
+        "evidence": "示例，待核"
+      },
+      "text": "最后核对尺寸",
+      "group": null
+    }
+  ],
+  "moves": [
+    {
+      "start": [
+        "a",
+        0
+      ],
+      "end": [
+        "b",
+        "end"
+      ],
+      "from": 100,
+      "to": 112
+    }
+  ],
+  "cards": [
+    {
+      "start": [
+        "a",
+        0
+      ],
+      "end": [
+        "b",
+        "end"
+      ],
+      "art": "步骤",
+      "term": "检查",
+      "note": "先后顺序",
+      "rows": [
+        {
+          "at": 0,
+          "label": "接口"
+        },
+        {
+          "at": [
+            "b",
+            0
+          ],
+          "label": "位置"
+        }
+      ]
+    }
+  ],
+  "captionMode": "overlay",
+  "captions": [
+    {
+      "start": [
+        "a",
+        0
+      ],
+      "end": [
+        "a",
+        "end"
+      ],
+      "key": "接口"
+    },
+    {
+      "start": [
+        "b",
+        0
+      ],
+      "end": [
+        "b",
+        "end"
+      ],
+      "key": "位置"
+    },
+    {
+      "start": [
+        "c",
+        0
+      ],
+      "end": [
+        "c",
+        "end"
+      ],
+      "key": "尺寸"
+    }
+  ],
+  "titles": [
+    {
+      "start": [
+        "a",
+        0
+      ],
+      "end": [
+        "b",
+        "end"
+      ],
+      "kind": "pin-board",
+      "text": "先看哪里？"
+    }
+  ]
+}

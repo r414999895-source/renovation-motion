@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>装修图鉴 · 动效回看</title>
+<style>
+:root{--ink:#132f2c;--teal:#397c70;--orange:#eb6927;--fine:#d3d7cb;--paper:#fcfaf1;--faint:#60766d}
+*{box-sizing:border-box}
+body{background:#f3f1e7;color:var(--ink);font:15px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;margin:0}
+body:before{content:"";display:block;height:6px;background:linear-gradient(90deg,var(--orange) 20%,#ffae47 20% 30%,var(--ink) 30%)}
+.shell{max-width:1150px;margin:auto;padding:0 28px}
+header,.row,.controls,.title,nav,.brand,footer{display:flex;align-items:center;gap:12px}
+header{padding:19px 0 17px;justify-content:space-between;border-bottom:1px solid #b5c0b5;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:.05em}
+.brand b{background:var(--ink);color:#fff5df;padding:3px 8px;font-size:13px;letter-spacing:.12em}
+button,select,.pick{font:inherit;font-weight:600;line-height:1.2;border:1px solid #bac5b9;border-radius:7px;padding:10px 14px;cursor:pointer;background:var(--paper);color:inherit;transition:background .12s}
+button:hover,.pick:hover{background:#f8e1c6}button:focus-visible,select:focus-visible,input:focus-visible,.pick:focus-within{outline:3px solid var(--orange);outline-offset:2px}
+button[aria-pressed=true],#play,.solid{background:var(--ink);color:white;border-color:var(--ink)}
+nav{gap:6px;flex-wrap:wrap}nav button{font-size:14px}
+main{display:grid;grid-template-columns:minmax(290px,37%) 1fr;gap:clamp(22px,4vw,52px);padding:25px 0 20px;align-items:start}
+#stage{width:min(100%,max(295px,calc(56.25vh - 108px)));max-width:100%;aspect-ratio:9/16;position:relative;overflow:hidden;border-radius:14px;box-shadow:0 10px 32px #273f341a;background-color:#203a37;background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px),radial-gradient(ellipse at 38% 32%,#35635b,transparent 68%);background-size:7.4% 4.16%,7.4% 4.16%,cover;margin:auto;container-type:inline-size}
+#stage>*,#layer>svg,#proxy>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ghost{opacity:.45}
+video{object-fit:contain}
+#layer>svg{display:block}
+#guides{inset:5% 10.5% 16.5% 5.5%;width:auto;height:auto;border:1px dashed #ffbd62cc;box-shadow:0 0 0 600px #192e2845}
+[hidden]{display:none!important}
+.media{margin:13px auto 0;justify-content:center;gap:7px;flex-wrap:wrap}
+.media button,.pick,select{font-size:13px;padding:9px 10px}
+#input{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+#status{font-size:12px;color:var(--faint);text-align:center;margin:7px 0 0;overflow-wrap:anywhere}
+#status[data-bad=true]{color:#aa420f}
+aside{min-width:0;padding-top:3px}
+.title{justify-content:space-between;gap:9px;flex-wrap:wrap}
+h1{font-size:clamp(23px,2.25vw,33px);letter-spacing:.01em;margin:0;font-weight:800;line-height:1.25}
+.meta,.num,#counter{font-family:Consolas,monospace;font-weight:bold;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meta{font-size:13px;color:var(--faint)}
+#lead{margin:8px 0 15px;color:var(--faint);font-size:14px;min-height:1.5em}
+#zoom{height:clamp(165px,23vh,226px);padding:9px 7px;background:#e4e7da;border-radius:9px;display:grid;place-items:center;overflow:hidden;border:1px solid #ccd2c1}
+#zoom svg{height:100%;width:100%;min-height:0}
+#read{margin:13px 0 4px;font-size:14px;min-height:44px;line-height:1.6}
+#read strong,#read b{color:#b34c18}
+#read span{padding:0 .5em;margin-right:.6em;border:1px solid #d7c1a3;border-radius:4px;color:#984012;font-size:12px;white-space:nowrap;display:inline-block}
+#seek{margin:0;width:100%;accent-color:var(--orange);cursor:pointer;vertical-align:middle}
+#marks{position:relative;height:9px;margin:0 8px}
+#marks i{position:absolute;top:0;width:1px;height:6px;background:#7b9188}
+.controls{gap:7px;flex-wrap:wrap;padding:4px 0 19px;border-bottom:1px solid #c2ccbf}
+.controls button{padding:9px 12px;font-size:14px}
+#play{min-width:70px}
+#counter{font-size:14px;margin-left:auto;text-align:right}
+small{font-size:12px;color:var(--faint);font-family:"Microsoft YaHei",sans-serif;font-weight:500}
+h2{font-size:15px;margin:0}
+.index{margin:16px 0 11px;justify-content:space-between;flex-wrap:wrap}
+#chapters{display:grid;gap:7px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#chapters button{text-align:left;min-width:0;font-size:15px;display:flex;align-items:center;gap:9px;padding:12px 8px 12px 10px;line-height:1.25;overflow-wrap:anywhere}
+#chapters .num{color:#bb5215;font-size:13px}
+#chapters button[aria-pressed=true] .num{color:#ffc184}
+#chapters button[data-long=true]{grid-column:span 2}
+#chapters button[data-recap=true]{border-style:dashed}
+footer{border-top:1px solid #b5c0b5;padding:15px 0 24px;justify-content:space-between;color:var(--faint);font-size:12px;flex-wrap:wrap}
+footer button{padding:7px 11px;font-size:13px}
+@media(max-width:870px){.shell{padding:0 17px}main{gap:21px}#chapters{grid-template-columns:repeat(3,minmax(0,1fr))}#counter{font-size:12px}.controls button,.controls select{padding:8px}.controls{gap:4px}}
+@media(max-width:704px){.brand{font-size:17px}.shell{padding:0 14px}header{padding:12px 0}main{grid-template-columns:1fr;gap:15px;padding-top:12px}#stage{width:min(57vw,32vh)}.media{margin-top:9px}#lead{margin:4px 0 10px}#zoom{height:auto;aspect-ratio:2.55}#read{margin-top:7px}#chapters{grid-template-columns:repeat(3,minmax(0,1fr))}#chapters button{padding:10px 7px;gap:5px;font-size:14px}#counter{width:100%;text-align:left}.controls{gap:7px;padding-bottom:11px}.index{margin:11px 0}h1{font-size:21px}}
+</style>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><svg width="34" height="38" viewBox="0 0 56 62" aria-hidden="true"><path d="M2 16L28 2L54 16V46L28 60L2 46Z" fill="#397c70"/><path d="M28 30L54 16V46L28 60Z" fill="#f66824"/><path d="M2 16L28 2L54 16L28 30Z" fill="#fff9e9"/><path d="M2 16L28 2L54 16V46L28 60L2 46ZM2 16L28 30L54 16M28 30V60" stroke="#132f2c" stroke-width="3.5" stroke-linejoin="round" fill="none"/></svg>装修图鉴<b>动效回看</b></div>
+  <nav id="plans" aria-label="选择示例"></nav>
+</header>
+<main>
+<section aria-label="全幅预览">
+  <div id="stage">
+   <svg viewBox="0 0 1080 1920" id="ghost"><g stroke="#bcd4c1" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M323 393H267V450 M751 393H807V450 M267 908V968H323 M751 968H807V908"/><g stroke-dasharray="13 10"><ellipse cx="537" cy="623" rx="142" ry="170"/><path d="M205 1006Q251 850 467 811Q532 900 603 811Q809 850 881 1006"/></g></g><text x="540" y="640" font-family="Microsoft YaHei,sans-serif" fill="#f5f5de" font-size="40" text-anchor="middle" letter-spacing="4">真人区</text></svg>
+   <video playsinline preload="auto" hidden></video>
+   <div id="layer"></div><div id="proxy"></div><div id="guides" hidden></div>
+  </div>
+  <div class="media row">
+    <label class="pick" for="input">载入本地净片<input id="input" type="file" accept="video/*"></label>
+    <button id="remove" hidden>移除</button><button id="safety" aria-pressed="false">安全区</button>
+    <button id="sub" aria-pressed="true">字层示意</button>
+  </div>
+  <p id="status">可叠加同时间线净片，文件只在本地读取。</p>
+</section>
+<aside>
+ <div class="title"><h1 id="name"></h1><span class="meta" id="spec"></span></div>
+ <p id="lead"></p>
+ <div id="zoom" aria-label="当前图卡放大"></div>
+ <div id="read"></div>
+ <input type="range" id="seek" value="0" step="1" min="0" aria-label="按帧定位"><div id="marks"></div>
+ <div class="controls">
+  <button id="play">播放</button>
+  <button id="back" aria-label="上一帧">−1 帧</button><button id="next" aria-label="下一帧">+1 帧</button>
+  <select id="speed" aria-label="播放速度"><option value=".25">0.25 ×</option><option value=".5">0.5 ×</option><option value="1" selected>1 ×</option><option value="1.5">1.5 ×</option></select>
+  <div id="counter"></div>
+ </div>
+ <div class="row index"><h2>按知识点回看</h2><small>点选跳到起始帧，空格播放，方向键逐帧看</small></div>
+ <div id="chapters"></div>
+</aside>
+</main>
+<footer><span>图解由随附源码逐帧生成。标题和字幕仅示意位置与卡点，最终效果以 Overlay Studio 渲染为准。</span><button id="save">保存当前图解 SVG</button></footer>
+</div>
+<script>
+'use strict'
+const assets=(()=>{const module={exports:{}};/*@SCENES@*/
+return module.exports})()
+const art=(()=>{const module={exports:{}},require=()=>assets;/*@PAPER@*/
+return module.exports})()
+const plans=/*@DATA@*/
+const $=id=>document.getElementById(id),v=document.querySelector('video'),esc=art.escapeText
+let p,f=0,playing=false,poster=false,epoch=0,base=0,job=0,clip='',index=-2,key='',frameSVG='',cues=[],prox=true
+const rate=()=>Number($('speed').value)
+const tc=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0')
+const label=i=>String(i+1).padStart(2,'0')
+function flag(txt,bad=false){$('status').textContent=txt;$('status').dataset.bad=bad}
+const descriptions={
+ '阴角':'先合拢两面墙，再沿内凹的接缝描线。','阳角':'改看凸出的外棱，保留相同的墙面配色。',
+ '硬装':'房间翻转，描出固定的墙面和地板。','软装':'接住上一镜的倒转角度，只让活动家具落下。',
+ '主材':'将墙面拆成三层，标注外侧的瓷砖。','辅材':'外层变淡，视线移到下方的瓷砖胶。',
+ '半包':'按口播顺序填入分工，留出主材归属的对照。','全包':'表格和行序留在原位，只有主材归属改变。示例范围以合同为准。',
+ '交底':'人员随口播依次到场，最后确认图纸。','动线':'从门口开始，让橙色圆点领着路径走到沙发。',
+ '吊顶':'先把造型落到位，再点亮灯光。','点位':'由十字定位线过渡到开关面板。',
+ '规方':'先看墙线归正，再用角尺指出 90°。','拉毛':'滚筒经过的区域才显出凹凸，最后露出侧面轮廓。',
+ '垭口':'沿门洞描一圈，保留中间可通过的空间。','步骤':'按口播逐项点亮，讲过的步骤留在原位。','分工表':'保持项目顺序和基准线，逐项比较差异。'
+}
+function simulated(){
+  if(!prox)return ''
+  const c=(p.captions||[]).find(c=>c.start<=f&&f<c.end),t=(p.titles||[]).find(c=>c.start<=f&&f<c.end)
+  let body=''
+  if(t){
+    const x=76+(t.offsetX??-49)+49,y=130+(t.offsetY??34)-34,w=Math.min(884,119+Array.from(t.text).length*56)
+    body+='<g transform="translate('+x+' '+y+')"><rect width="'+w+'" height="104" rx="52" opacity=".94" fill="#152521"/><circle cx="53" cy="52" r="26" fill="#ffab46"/><text x="99" y="70" font-size="'+Math.min(53,Math.floor((w-120)/Array.from(t.text).length))+'" font-weight="700" fill="#fff9e9">'+esc(t.text)+'</text></g>'
+  }
+  if(c&&['overlay','srt'].includes(p.captionMode)){
+    const n=c.occurrence||1,parts=c.key?c.text.split(c.key):[c.text]
+    const zh=c.key&&p.captionMode==='overlay'?esc(parts.slice(0,n).join(c.key))+'<tspan fill="#ffab46">'+esc(c.key)+'</tspan>'+esc(parts.slice(n).join(c.key)):esc(c.text)
+    const x=540+(p.layout?.captionX??-24),y=1858+(p.layout?.captionY??-327)
+    body+='<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="white" font-size="'+Math.round(42*(p.layout?.captionScale??1.6))+'" font-weight="800" paint-order="stroke" stroke="#142320" stroke-width="10" stroke-linejoin="round">'+zh+'</text>'
+  }
+  return '<svg viewBox="0 0 1080 1920">'+body+'</svg>'
+}
+function paint(n,seekVideo=true){
+  f=Math.min(p.total-1,Math.max(0,Math.floor(n)))
+  if(clip&&seekVideo&&v.readyState>=1)v.currentTime=f/p.fps
+  $('seek').value=f;$('counter').textContent=tc(f/p.fps)+'  ·  '+f+' f'
+  frameSVG=art.frame(p,f);$('layer').innerHTML=frameSVG;$('proxy').innerHTML=simulated()
+  const j=cues.findIndex(s=>s.start<=f&&s.end>f),c=cues[j]
+  if(index!==j){
+    index=j
+    ;[...$('chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===j))
+    $('lead').textContent=c?(c.art?descriptions[c.art]||c.note:'整页复用前文的图例和短释义，展开后保持静止。'):'本段留给口播、手势或实拍证据。'
+  }
+  if(c?.art)$('zoom').innerHTML='<svg viewBox="0 0 920 362" font-family="Microsoft YaHei,sans-serif" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(14 10)">'+art.plate(p,j,f)+'</g></svg>'
+  else if(c)$('zoom').innerHTML=frameSVG
+  else $('zoom').textContent='此处没有图卡'
+  const cue=(p.captions||[]).find(s=>s.start<=f&&s.end>f)
+  let zh=cue?esc(cue.text):''
+  if(cue?.key){
+    const bits=cue.text.split(cue.key),nth=cue.occurrence||1
+    zh=esc(bits.slice(0,nth).join(cue.key))+'<strong>'+esc(cue.key)+'</strong>'+esc(bits.slice(nth).join(cue.key))
+  }
+  const line=cue?'<span>口播</span>'+zh:c&&!c.art?'<span>片尾</span>停留供截图':'<span>停顿</span>留给镜头和动作'
+  if(key!==line){$('read').innerHTML=line;key=line}
+}
+function pause(){
+  playing=false;v.pause();cancelAnimationFrame(job);$('play').textContent=p&&f===p.total-1?'重播':'播放'
+}
+function jump(n){
+  poster=false;pause();paint(n);$('play').textContent=f===p.total-1?'重播':'播放'
+}
+function run(){
+  if(!playing)return
+  let n=clip&&!v.ended&&!v.paused?Math.round(v.currentTime*p.fps):Math.floor(base+(performance.now()-epoch)*p.fps*rate()/1000)
+  if(n!==f)paint(n,false)
+  if(n>=p.total-1){pause();return}
+  job=requestAnimationFrame(run)
+}
+function play(){
+  if(playing)return pause()
+  if(poster||f===p.total-1)paint(0)
+  poster=false
+  if(clip){v.currentTime=f/p.fps;v.playbackRate=rate();v.play().catch(e=>{if(e.name!=='AbortError'){pause();flag('净片无法播放，可移除后单看图解。',true)}})}
+  playing=true;base=f;epoch=performance.now();$('play').textContent='暂停';job=requestAnimationFrame(run)
+}
+function clearClip(){
+  pause();v.removeAttribute('src');v.load();if(clip.startsWith('blob:'))URL.revokeObjectURL(clip)
+  clip='';v.hidden=true;$('ghost').removeAttribute('hidden');$('remove').hidden=true;$('input').value=''
+  flag('可叠加同时间线净片，文件只在本地读取。')
+}
+function loadClip(src){
+  clearClip();clip=src;v.src=src;v.hidden=false;$('ghost').setAttribute('hidden','');$('remove').hidden=false
+  flag('正在读取本地净片…')
+  v.onloadedmetadata=()=>{
+    const bad=Math.abs(v.duration-p.total/p.fps)>1/p.fps+.005||Math.abs(v.videoWidth/v.videoHeight-9/16)>.005
+    v.onloadeddata=()=>{if(clip===src)flag(bad?'时长或比例不同，仅供参考。':'已载入净片，拖动核对手势与卡点。',bad)}
+    v.currentTime=f/p.fps
+  }
+  v.onerror=()=>{if(clip){clearClip();flag('净片不可用，可载入本地视频。',true)}}
+}
+function selectPlan(i){
+  clearClip();p=plans[i];index=-2;key=''
+  ;[...$('plans').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
+  $('name').textContent=p.name;$('spec').textContent=p.fps+' fps  /  '+(p.total/p.fps).toFixed(2)+' s'
+  $('seek').max=p.total-1;cues=p.cards.slice()
+  if(p.recap)cues.push({start:p.recap.start,end:p.total,term:p.recap.tag})
+  $('chapters').replaceChildren();$('marks').replaceChildren()
+  cues.forEach((s,j)=>{
+    const b=document.createElement('button');b.innerHTML='<span class="num">'+(s.art?label(j):'尾')+'</span>'+esc(s.term)
+    b.title=tc(s.start/p.fps)+' – '+tc(s.end/p.fps);b.dataset.recap=!s.art;b.dataset.long=Array.from(s.term).length>3
+    b.onclick=()=>{const resume=playing;jump(s.start);if(resume)play()}
+    $('chapters').append(b)
+    const m=document.createElement('i');m.style.left=100*s.start/p.total+'%';$('marks').append(m)
+  })
+  const initial=i===0&&cues[0]?.start===0?Number(document.body.dataset.poster||0):0
+  jump(Math.min(p.total-1,initial))
+  if(i===0&&document.body.dataset.net)loadClip(document.body.dataset.net)
+  if(initial){poster=true;$('play').textContent='从头播'}
+}
+plans.forEach((p,i)=>{
+  const b=document.createElement('button');b.textContent=plans.length===1?'图解预览':p.name;b.onclick=()=>selectPlan(i);$('plans').append(b)
+})
+$('play').onclick=play
+$('back').onclick=()=>jump(f-1);$('next').onclick=()=>jump(f+1)
+$('seek').oninput=e=>jump(Number(e.target.value))
+$('speed').onchange=()=>{if(playing){pause();play()}}
+$('input').onchange=e=>{const file=e.target.files[0];if(file)loadClip(URL.createObjectURL(file))}
+$('remove').onclick=clearClip
+$('safety').onclick=()=>{$('guides').hidden=!$('guides').hidden;$('safety').setAttribute('aria-pressed',!$('guides').hidden)}
+$('sub').onclick=()=>{prox=!prox;$('sub').setAttribute('aria-pressed',prox);paint(f,false)}
+$('save').onclick=()=>{
+  const a=document.createElement('a');a.download='frame-'+f+'.svg';a.href=URL.createObjectURL(new Blob([frameSVG],{type:'image/svg+xml'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||['INPUT','SELECT'].includes(e.target.tagName))return
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}
+  if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();jump(f+(e.code==='ArrowRight'?1:-1))}
+})
+selectPlan(0)
+</script>
+</body>
+</html>

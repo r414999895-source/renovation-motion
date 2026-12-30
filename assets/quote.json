@@ -1,0 +1,38 @@
+{
+  "name": "看报价，先核对三件事",
+  "fps": 30,
+  "total": 408,
+  "captionMode": "overlay",
+  "layout": {"x":62, "y":1067, "scale":1, "captionX":-24, "captionY":-327, "captionScale":1.6},
+  "cards": [
+    {"start":0,"end":120,"art":"步骤","term":"核对报价","note":"先对齐比较范围","rows":[
+      {"at":0, "label":"看项目"},
+      {"at":35,"label":"对数量"},
+      {"at":73,"label":"查包含项"}
+    ]},
+    {"start":120,"end":222,"art":"分工表","term":"方案甲","note":"搬运另计","rows":[
+      {"at":0,"label":"材料","value":"已含"},
+      {"at":18,"label":"安装","value":"已含"},
+      {"at":53,"label":"搬运","value":"另计","accent":true}
+    ]},
+    {"start":222,"end":315,"art":"分工表","term":"方案乙","note":"搬运已含","rows":[
+      {"at":0,"label":"材料","value":"已含"},
+      {"at":0,"label":"安装","value":"已含"},
+      {"at":0,"label":"搬运","value":"已含"}
+    ]}
+  ],
+  "captions": [
+    {"start":0,"end":35,"text":"先看项目","key":"项目"},
+    {"start":35,"end":73,"text":"再对数量","key":"数量"},
+    {"start":73,"end":120,"text":"还要查包含项","key":"包含项"},
+    {"start":120,"end":173,"text":"甲含材料和安装","key":"材料和安装"},
+    {"start":173,"end":222,"text":"搬运要另计","key":"另计"},
+    {"start":222,"end":265,"text":"乙把搬运也算进去了","key":"搬运"},
+    {"start":265,"end":315,"text":"对齐范围再比价","key":"对齐范围"}
+  ],
+  "titles": [
+    {"start":0,"end":120,"kind":"pin-board","text":"只看总价够吗？","scale":1.58},
+    {"start":120,"end":315,"kind":"punch-pill","text":"示例 · 同一笔搬运费","scale":1.18}
+  ],
+  "recap": {"start":315,"title":"核对报价","tag":"三步看","note":"示例仅用于比较，实际范围以报价清单为准"}
+}
